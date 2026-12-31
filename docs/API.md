@@ -27,7 +27,7 @@ Send these headers on every request:
 
 All ids are shown next to the key in **Run from CI**. The base URL is the `api-url` shown there.
 
-The key can only reach the org, apps and projects it was created for. A key is valid for one year and can be revoked in the same dialog.
+The key can only reach the org, apps and projects it was created for. A key is valid for 90 days and can be revoked in the same dialog.
 
 ## Endpoints
 
