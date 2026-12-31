@@ -23,6 +23,7 @@ Run a Mozark App Studio test suite on real devices from CI. It uploads your buil
 ```
 
 Runs on Linux and macOS runners. Full workflow: [examples/github-actions.yml](examples/github-actions.yml).
+Suites from several projects, on a schedule: [examples/github-actions-several-suites.yml](examples/github-actions-several-suites.yml).
 
 ## Any other CI: the Docker image
 

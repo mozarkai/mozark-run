@@ -1,0 +1,64 @@
+# .github/workflows/app-studio.yml
+# Runs suites from several projects, one after another, on a release tag and every Monday night.
+# Secret: MOZARK_TOKEN. The person who created the key needs access to every project below.
+# Variables: MOZARK_API_URL, MOZARK_APP_URL, MOZARK_ORG_ID.
+name: App Studio
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  # Every Monday at 01:30 Asia/Kolkata (20:00 UTC the day before).
+  # GitHub reads UTC, runs this from the default branch only, and can start late.
+  schedule:
+    - cron: '0 20 * * 0'
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  app-studio:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false   # a failing suite does not stop the others
+      max-parallel: 1    # one suite at a time, so they do not compete for devices
+      matrix:
+        include:
+          - name: 'Login / Smoke suite'
+            app-id: '<app-id>'
+            project-id: '<login-project-id>'
+            suite-id: '<login-suite-id>'
+          - name: 'Payments / Smoke suite'
+            app-id: '<app-id>'
+            project-id: '<payments-project-id>'
+            suite-id: '<payments-suite-id>'
+          - name: 'Transfers / Smoke suite'
+            app-id: '<app-id>'
+            project-id: '<transfers-project-id>'
+            suite-id: '<transfers-suite-id>'
+    steps:
+      - uses: mozarkai/mozark-run@v1
+        with:
+          mozark-token: ${{ secrets.MOZARK_TOKEN }}
+          api-url: ${{ vars.MOZARK_API_URL }}
+          app-url: ${{ vars.MOZARK_APP_URL }}
+          org-id: ${{ vars.MOZARK_ORG_ID }}
+          app-id: ${{ matrix.app-id }}
+          project-id: ${{ matrix.project-id }}
+          suite-id: ${{ matrix.suite-id }}
+          app-version: ${{ github.ref_name }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-studio-results-${{ matrix.suite-id }}
+          path: results/
+
+      - uses: mikepenz/action-junit-report@v5
+        if: always()
+        with:
+          report_paths: results/junit.xml
+          check_name: App Studio tests (${{ matrix.name }})
